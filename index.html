@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMPERAÉ — The House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/animations.css">
+<link rel="stylesheet" href="assets/components.css">
+
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black:    #0A0A08;
+    --warm-off: #F7F4EE;
+    --ivory:    #EDE9E0;
+    --gold:     #B8975A;
+    --gold-lt:  #D4B87A;
+    --mid:      #6B6558;
+    --rule:     rgba(184,151,90,0.28);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--warm-off);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    overflow-x: hidden;
+  }
+
+  /* ─── CURSOR ─────────────────────────────────── */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor.expand { width: 40px; height: 40px; background: transparent; border: 1px solid var(--gold); }
+
+  /* ─── NAV ─────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    mix-blend-mode: normal;
+    transition: background 0.6s ease, padding 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(10,10,8,0.88);
+    backdrop-filter: blur(12px);
+    padding: 1.2rem 4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    color: var(--warm-off);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--warm-off);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; }
+  .nav-right { display: flex; gap: 2rem; align-items: center; }
+  .nav-icon {
+    font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--warm-off); text-decoration: none; opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  .nav-icon:hover { opacity: 1; }
+
+  /* ─── HERO ────────────────────────────────────── */
+  .hero {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5rem 6rem 5rem;
+    position: relative; z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.6rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 1.2s 0.4s forwards;
+  }
+
+  .hero-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 7vw, 7.5rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--warm-off);
+    opacity: 0; animation: fadeUp 1.2s 0.65s forwards;
+  }
+  .hero-headline em { font-style: italic; color: var(--gold-lt); }
+
+  .hero-sub {
+    margin-top: 2.5rem;
+    font-size: 0.7rem; letter-spacing: 0.15em;
+    line-height: 1.9; color: rgba(247,244,238,0.55);
+    max-width: 320px;
+    opacity: 0; animation: fadeUp 1.2s 0.9s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 3.5rem; display: flex; align-items: center; gap: 2rem;
+    opacity: 0; animation: fadeUp 1.2s 1.1s forwards;
+  }
+  .btn-primary {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--black); background: var(--gold);
+    padding: 1rem 2.5rem;
+    text-decoration: none; transition: background 0.3s;
+  }
+  .btn-primary:hover { background: var(--gold-lt); }
+  .btn-ghost {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--warm-off); text-decoration: none;
+    border-bottom: 1px solid var(--rule); padding-bottom: 2px;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--gold); border-color: var(--gold); }
+
+  .hero-right {
+    position: relative; overflow: hidden;
+  }
+  .hero-image {
+    width: 100%; height: 100%;
+    background: linear-gradient(165deg, #1a1610 0%, #0e0d0a 40%, #1c1a14 100%);
+    position: relative;
+  }
+  /* Fabric texture overlay */
+  .hero-image::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(
+        105deg,
+        transparent,
+        transparent 2px,
+        rgba(184,151,90,0.015) 2px,
+        rgba(184,151,90,0.015) 4px
+      );
+  }
+  /* Golden silhouette shape */
+  .hero-image::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 55%;
+    aspect-ratio: 2/5;
+    background: linear-gradient(180deg, rgba(184,151,90,0.08) 0%, rgba(184,151,90,0.22) 50%, rgba(184,151,90,0.06) 100%);
+    clip-path: polygon(28% 0%, 72% 0%, 85% 18%, 88% 55%, 80% 82%, 70% 100%, 30% 100%, 20% 82%, 12% 55%, 15% 18%);
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  .hero-badge {
+    position: absolute; bottom: 4rem; left: 50%; transform: translateX(-50%);
+    text-align: center;
+    opacity: 0; animation: fadeIn 1.4s 1.6s forwards;
+  }
+  .hero-badge-year {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem; font-weight: 300;
+    color: rgba(184,151,90,0.12);
+    line-height: 1; letter-spacing: 0.1em;
+  }
+  .hero-badge-label {
+    font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: rgba(184,151,90,0.45); margin-top: -0.5rem;
+  }
+
+  /* scroll line */
+  .hero-scroll {
+    position: absolute; bottom: 3rem; left: 5rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    opacity: 0; animation: fadeIn 1.4s 1.8s forwards;
+  }
+  .hero-scroll-line {
+    width: 40px; height: 1px; background: var(--gold); opacity: 0.4;
+  }
+  .hero-scroll-text {
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(247,244,238,0.4);
+  }
+
+  /* ─── MARQUEE ─────────────────────────────────── */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 1.1rem 0;
+    background: transparent;
+  }
+  .marquee-track {
+    display: flex; gap: 4rem;
+    animation: marquee 28s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    font-size: 0.58rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: rgba(184,151,90,0.5);
+    white-space: nowrap; display: flex; align-items: center; gap: 4rem;
+  }
+  .marquee-dot { width: 3px; height: 3px; background: var(--gold); border-radius: 50%; opacity: 0.5; }
+
+  /* ─── PHILOSOPHY ──────────────────────────────── */
+  .philosophy {
+    display: grid; grid-template-columns: 1fr 1.4fr;
+    min-height: 80vh; align-items: center;
+  }
+  .philosophy-left {
+    padding: 8rem 4rem 8rem 5rem;
+    border-right: 1px solid var(--rule);
+  }
+  .philosophy-right {
+    padding: 8rem 5rem 8rem 5rem;
+  }
+
+  .section-label {
+    font-size: 0.58rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2.5rem; display: block;
+  }
+  .philosophy-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 3.4rem);
+    font-weight: 300; line-height: 1.25;
+    color: var(--warm-off);
+  }
+  .philosophy-quote em { font-style: italic; color: var(--gold-lt); }
+
+  .philosophy-body {
+    font-size: 0.72rem; line-height: 2.2;
+    color: rgba(247,244,238,0.5);
+    margin-bottom: 2rem;
+  }
+  .philosophy-stat {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; margin-top: 3rem;
+    padding-top: 2.5rem; border-top: 1px solid var(--rule);
+  }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem; font-weight: 300; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(247,244,238,0.35); margin-top: 0.4rem;
+  }
+
+  /* ─── COLLECTION ──────────────────────────────── */
+  .collection { padding: 8rem 5rem; }
+  .collection-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 5rem;
+    padding-bottom: 2rem; border-bottom: 1px solid var(--rule);
+  }
+  .collection-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 300;
+    color: var(--warm-off);
+  }
+  .collection-title em { font-style: italic; color: var(--gold-lt); }
+  .collection-link {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); text-decoration: none;
+    border-bottom: 1px solid rgba(184,151,90,0.3);
+    padding-bottom: 2px; transition: border-color 0.3s;
+  }
+  .collection-link:hover { border-color: var(--gold); }
+
+  .collection-grid {
+    display: grid; grid-template-columns: 1.2fr 0.8fr 1fr;
+    gap: 1.5px; background: var(--rule);
+  }
+  .collection-card {
+    position: relative; overflow: hidden; cursor: none;
+    background: var(--black);
+  }
+  .card-image {
+    aspect-ratio: 3/4;
+    background: var(--black);
+    position: relative; overflow: hidden;
+    transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .collection-card:hover .card-image { transform: scale(1.04); }
+
+  /* Each card gets a unique textured gradient */
+  .card-1 .card-image {
+    background: linear-gradient(145deg, #141210 0%, #201c15 40%, #181510 100%);
+  }
+  .card-1 .card-image::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 70% at 45% 40%, rgba(184,151,90,0.14) 0%, transparent 70%);
+  }
+  .card-2 .card-image {
+    background: linear-gradient(160deg, #0f0e0c 0%, #1a1914 60%, #131210 100%);
+  }
+  .card-2 .card-image::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 50% 60% at 55% 35%, rgba(184,151,90,0.11) 0%, transparent 65%);
+  }
+  .card-3 .card-image {
+    background: linear-gradient(135deg, #121110 0%, #1e1b13 50%, #161410 100%);
+  }
+  .card-3 .card-image::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 55% 65% at 50% 45%, rgba(184,151,90,0.13) 0%, transparent 68%);
+  }
+
+  /* Elegant line art silhouettes */
+  .card-silhouette {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-silhouette svg { opacity: 0.18; transition: opacity 0.5s; }
+  .collection-card:hover .card-silhouette svg { opacity: 0.28; }
+
+  .card-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 2.5rem;
+    background: linear-gradient(transparent, rgba(10,10,8,0.8));
+    transform: translateY(8px);
+    transition: transform 0.5s ease;
+  }
+  .collection-card:hover .card-overlay { transform: translateY(0); }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 400;
+    color: var(--warm-off);
+  }
+  .card-desc {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-top: 0.4rem;
+  }
+  .card-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; color: rgba(247,244,238,0.5);
+    margin-top: 0.8rem;
+  }
+
+  .card-info { padding: 2rem; }
+  .card-tag {
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(184,151,90,0.45);
+  }
+
+  /* ─── ATELIER STRIP ───────────────────────────── */
+  .atelier {
+    margin: 0 5rem;
+    border: 1px solid var(--rule);
+    padding: 5rem;
+    display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    gap: 0; position: relative; overflow: hidden;
+  }
+  .atelier::before {
+    content: 'ATELIER';
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12rem; font-weight: 300;
+    color: rgba(184,151,90,0.03);
+    letter-spacing: 0.3em; white-space: nowrap;
+    pointer-events: none;
+  }
+  .atelier-divider { background: var(--rule); }
+  .atelier-item { padding: 0 4rem; text-align: center; }
+  .atelier-item:first-child { padding-left: 0; }
+  .atelier-item:last-child { padding-right: 0; }
+  .atelier-icon {
+    width: 40px; height: 1px; background: var(--gold); opacity: 0.4;
+    margin: 0 auto 2rem;
+  }
+  .atelier-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem; font-weight: 300;
+    color: var(--warm-off); margin-bottom: 1rem;
+  }
+  .atelier-text {
+    font-size: 0.65rem; line-height: 2;
+    color: rgba(247,244,238,0.4);
+  }
+
+  /* ─── HERITAGE ────────────────────────────────── */
+  .heritage {
+    padding: 10rem 5rem;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8rem; align-items: center;
+  }
+  .heritage-visual {
+    position: relative; aspect-ratio: 3/4;
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .heritage-visual-inner {
+    position: absolute; inset: 1.5rem;
+    background: linear-gradient(145deg, #141210, #1e1b14, #110f0c);
+  }
+  .heritage-visual-inner::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 40% 50%, rgba(184,151,90,0.16) 0%, transparent 60%),
+      repeating-linear-gradient(90deg, transparent, transparent 30px, rgba(184,151,90,0.015) 30px, rgba(184,151,90,0.015) 31px),
+      repeating-linear-gradient(0deg, transparent, transparent 30px, rgba(184,151,90,0.015) 30px, rgba(184,151,90,0.015) 31px);
+  }
+  .heritage-corner {
+    position: absolute; width: 24px; height: 24px;
+    border-color: var(--gold); border-style: solid; opacity: 0.5;
+  }
+  .heritage-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .heritage-corner.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .heritage-corner.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .heritage-corner.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+  .heritage-roman {
+    position: absolute; bottom: 2rem; right: 2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.8rem; letter-spacing: 0.2em;
+    color: rgba(184,151,90,0.35);
+  }
+
+  .heritage-content { padding-right: 2rem; }
+  .heritage-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 3vw, 3.2rem); font-weight: 300;
+    line-height: 1.2; color: var(--warm-off);
+    margin-bottom: 2.5rem;
+  }
+  .heritage-title em { font-style: italic; color: var(--gold-lt); }
+  .heritage-body {
+    font-size: 0.72rem; line-height: 2.2;
+    color: rgba(247,244,238,0.45);
+    margin-bottom: 3.5rem;
+  }
+
+  /* ─── EDITORIAL BANNER ────────────────────────── */
+  .editorial {
+    margin: 0;
+    padding: 10rem 5rem;
+    background: linear-gradient(135deg, #0d0c0a 0%, #1a1710 50%, #0d0c0a 100%);
+    position: relative; overflow: hidden;
+    text-align: center;
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .editorial::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(184,151,90,0.07) 0%, transparent 70%);
+  }
+  .editorial-label {
+    font-size: 0.58rem; letter-spacing: 0.5em; text-transform: uppercase;
+    color: var(--gold); display: block; margin-bottom: 2.5rem;
+    position: relative; z-index: 1;
+  }
+  .editorial-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5.5vw, 6rem); font-weight: 300;
+    line-height: 1.1; color: var(--warm-off);
+    max-width: 800px; margin: 0 auto 3rem;
+    position: relative; z-index: 1;
+  }
+  .editorial-headline em { font-style: italic; color: var(--gold-lt); }
+  .editorial-rule {
+    width: 60px; height: 1px; background: var(--gold); opacity: 0.5;
+    margin: 0 auto 2.5rem;
+    position: relative; z-index: 1;
+  }
+  .editorial-sub {
+    font-size: 0.68rem; letter-spacing: 0.15em;
+    color: rgba(247,244,238,0.4);
+    position: relative; z-index: 1;
+  }
+
+  /* ─── MATERIALS ───────────────────────────────── */
+  .materials { padding: 8rem 5rem; }
+  .materials-header { margin-bottom: 5rem; }
+  .materials-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3vw, 3rem); font-weight: 300;
+    color: var(--warm-off);
+  }
+  .materials-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--rule);
+  }
+  .material-card {
+    background: var(--black);
+    padding: 3rem 2.5rem;
+    transition: background 0.4s;
+  }
+  .material-card:hover { background: #0f0e0c; }
+  .material-swatch {
+    width: 100%; height: 120px; margin-bottom: 2rem;
+    position: relative; overflow: hidden;
+  }
+  .material-swatch.cashmere {
+    background: linear-gradient(135deg, #2a2520, #1e1a14, #2d2820);
+  }
+  .material-swatch.silk {
+    background: linear-gradient(125deg, #1c1a16, #252118, #1a1814);
+  }
+  .material-swatch.leather {
+    background: linear-gradient(145deg, #1a1510, #221c14, #1c1710);
+  }
+  .material-swatch.wool {
+    background: linear-gradient(110deg, #181614, #201e18, #171512);
+  }
+  .material-swatch::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(184,151,90,0.08) 0%, transparent 50%, rgba(184,151,90,0.04) 100%);
+  }
+  .material-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 400; color: var(--warm-off);
+    margin-bottom: 0.6rem;
+  }
+  .material-origin {
+    font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .material-desc {
+    font-size: 0.65rem; line-height: 1.9;
+    color: rgba(247,244,238,0.4);
+  }
+
+  /* ─── FOOTER ──────────────────────────────────── */
+  footer {
+    padding: 6rem 5rem 3rem;
+    border-top: 1px solid var(--rule);
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem; margin-bottom: 5rem;
+  }
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300;
+    color: var(--warm-off); letter-spacing: 0.25em;
+    margin-bottom: 1.5rem;
+  }
+  .footer-tagline {
+    font-size: 0.65rem; line-height: 1.9;
+    color: rgba(247,244,238,0.35);
+    max-width: 260px;
+  }
+  .footer-col-title {
+    font-size: 0.58rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 1.1rem; }
+  .footer-links a {
+    font-size: 0.67rem; letter-spacing: 0.08em;
+    color: rgba(247,244,238,0.4); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--warm-off); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 2.5rem; border-top: 1px solid var(--rule);
+  }
+  .footer-copy {
+    font-size: 0.58rem; letter-spacing: 0.15em;
+    color: rgba(247,244,238,0.25);
+  }
+  .footer-legal { display: flex; gap: 2.5rem; }
+  .footer-legal a {
+    font-size: 0.58rem; letter-spacing: 0.12em;
+    color: rgba(247,244,238,0.25); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-legal a:hover { color: rgba(247,244,238,0.5); }
+
+  /* ─── ANIMATIONS ──────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: 0.8; transform: translate(-50%,-50%) scale(1); }
+    50%       { opacity: 1;   transform: translate(-50%,-50%) scale(1.03); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.9s cubic-bezier(0.25,0.46,0.45,0.94),
+                transform 0.9s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 1024px) {
+    nav { padding: 1.5rem 2rem; }
+    nav.scrolled { padding: 1rem 2rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    .hero-left { padding: 0 2rem 5rem; justify-content: flex-end; min-height: 100vh; }
+    .philosophy { grid-template-columns: 1fr; }
+    .philosophy-left { border-right: none; border-bottom: 1px solid var(--rule); padding: 4rem 2rem; }
+    .philosophy-right { padding: 4rem 2rem; }
+    .collection { padding: 5rem 2rem; }
+    .collection-grid { grid-template-columns: 1fr; }
+    .atelier { margin: 0 2rem; padding: 3rem 2rem; grid-template-columns: 1fr; }
+    .atelier-divider { height: 1px; width: 100%; }
+    .atelier-item { padding: 2rem 0; }
+    .heritage { grid-template-columns: 1fr; padding: 5rem 2rem; gap: 4rem; }
+    .materials { padding: 5rem 2rem; }
+    .materials-grid { grid-template-columns: 1fr 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    footer { padding: 4rem 2rem 2rem; }
+    .editorial { padding: 6rem 2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">IMPERAÉ</a>
+  <ul class="nav-links">
+ <li><a href="pages/collection.html">Collections</a></li>
+    <li><a href="#">Atelier</a></li>
+    <li><a href="#">Heritage</a></li>
+    <li><a href="#">Maisons</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="#" class="nav-icon">Search</a>
+    <a href="#" class="nav-icon">Account</a>
+    <a href="#" class="nav-icon">Bag&nbsp;(0)</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <span class="hero-eyebrow">Autumn — Winter 2026</span>
+    <h1 class="hero-headline">Worn by<br>the <em>few</em><br>who need<br>no proof.</h1>
+    <p class="hero-sub">Each IMPERAÉ piece is conceived in silence and completed by hand. Not for seasons. Not for trends. For those who inherit taste.</p>
+    <div class="hero-cta">
+     <a href="pages/collection.html" class="btn-primary">Explore Collection</a>
+      <a href="#" class="btn-ghost">Our Atelier</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image">
+      <div class="hero-badge">
+        <div class="hero-badge-year">MMXXIV</div>
+        <div class="hero-badge-label">Established in Milan</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span class="hero-scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Handcrafted Excellence <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Vicuña & Cashmere <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Milan — Paris — Tokyo <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Made to Endure <span class="marquee-dot"></span></div>
+    <div class="marquee-item">The Art of Restraint <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Estate-Sourced Materials <span class="marquee-dot"></span></div>
+    <div class="marquee-item">200 Hours Per Garment <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Handcrafted Excellence <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Vicuña & Cashmere <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Milan — Paris — Tokyo <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Made to Endure <span class="marquee-dot"></span></div>
+    <div class="marquee-item">The Art of Restraint <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Estate-Sourced Materials <span class="marquee-dot"></span></div>
+    <div class="marquee-item">200 Hours Per Garment <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- PHILOSOPHY -->
+<section class="philosophy">
+  <div class="philosophy-left reveal">
+    <span class="section-label">The Philosophy</span>
+    <blockquote class="philosophy-quote">
+      Luxury is not<br>what you spend.<br>It is what<br>you <em>choose</em><br>to keep.
+    </blockquote>
+  </div>
+  <div class="philosophy-right reveal">
+    <p class="philosophy-body">IMPERAÉ was born from a refusal to compromise. Every house claims craftsmanship. Few practice it absolutely. We source materials that most designers will never hold. We employ artisans who learned their craft across three generations. We produce less so that each piece carries more.</p>
+    <p class="philosophy-body">We do not follow the calendar of fashion. We follow the seasons of mastery — releasing only when perfection permits.</p>
+    <div class="philosophy-stat">
+      <div>
+        <div class="stat-number">12</div>
+        <div class="stat-label">Pieces per season</div>
+      </div>
+      <div>
+        <div class="stat-number">200+</div>
+        <div class="stat-label">Hours per garment</div>
+      </div>
+      <div>
+        <div class="stat-number">4</div>
+        <div class="stat-label">Countries of origin</div>
+      </div>
+      <div>
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Year guarantee</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="collection">
+  <div class="collection-header reveal">
+    <h2 class="collection-title">AW26 — <em>The Silent Ones</em></h2>
+    <a href="#" class="collection-link">View Full Collection →</a>
+  </div>
+  <div class="collection-grid">
+    <div class="collection-card card-1">
+      <div class="card-image">
+        <div class="card-silhouette">
+          <!-- Coat silhouette -->
+          <svg width="120" height="280" viewBox="0 0 120 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M60 10 C45 10 30 20 25 35 L5 80 L15 85 L20 65 L20 270 L100 270 L100 65 L105 85 L115 80 L95 35 C90 20 75 10 60 10 Z" stroke="#B8975A" stroke-width="0.8" fill="none"/>
+            <path d="M45 10 L45 50 L60 55 L75 50 L75 10" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+            <path d="M20 120 L5 130 L5 200 L20 200" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+            <path d="M100 120 L115 130 L115 200 L100 200" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+          </svg>
+        </div>
+        <div class="card-overlay">
+          <div class="card-name">L'Imperatore</div>
+          <div class="card-desc">Vicuña Overcoat — No. 001</div>
+          <div class="card-price">Upon Request</div>
+        </div>
+      </div>
+      <div class="card-info">
+        <span class="card-tag">Limited to 8 pieces globally</span>
+      </div>
+    </div>
+    <div class="collection-card card-2">
+      <div class="card-image">
+        <div class="card-silhouette">
+          <!-- Dress silhouette -->
+          <svg width="90" height="260" viewBox="0 0 90 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M45 5 C38 5 32 10 30 18 L25 40 L30 90 C20 110 15 140 12 180 L8 255 L82 255 L78 180 C75 140 70 110 60 90 L65 40 L60 18 C58 10 52 5 45 5 Z" stroke="#B8975A" stroke-width="0.8" fill="none"/>
+            <path d="M32 18 L45 22 L58 18" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+          </svg>
+        </div>
+        <div class="card-overlay">
+          <div class="card-name">La Regina</div>
+          <div class="card-desc">Silk Duchess Gown — No. 002</div>
+          <div class="card-price">Upon Request</div>
+        </div>
+      </div>
+      <div class="card-info">
+        <span class="card-tag">Bespoke only</span>
+      </div>
+    </div>
+    <div class="collection-card card-3">
+      <div class="card-image">
+        <div class="card-silhouette">
+          <!-- Jacket silhouette -->
+          <svg width="110" height="240" viewBox="0 0 110 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M55 8 C42 8 30 16 26 28 L8 70 L18 75 L22 55 L22 230 L88 230 L88 55 L92 75 L102 70 L84 28 C80 16 68 8 55 8 Z" stroke="#B8975A" stroke-width="0.8" fill="none"/>
+            <path d="M42 8 L42 45 L55 50 L68 45 L68 8" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+            <path d="M22 95 L8 105 L8 170 L22 170" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+            <path d="M88 95 L102 105 L102 170 L88 170" stroke="#B8975A" stroke-width="0.6" fill="none"/>
+          </svg>
+        </div>
+        <div class="card-overlay">
+          <div class="card-name">Il Senato</div>
+          <div class="card-desc">Double-Faced Cashmere Jacket</div>
+          <div class="card-price">€ 8,400</div>
+        </div>
+      </div>
+      <div class="card-info">
+        <span class="card-tag">Made-to-measure available</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER -->
+<div class="atelier reveal">
+  <div class="atelier-item">
+    <div class="atelier-icon"></div>
+    <div class="atelier-name">Pattern Making</div>
+    <p class="atelier-text">Each pattern is drawn by hand on paper sourced from the same Florentine house since our founding. No digital shortcuts. No tolerance for imprecision.</p>
+  </div>
+  <div class="atelier-divider"></div>
+  <div class="atelier-item">
+    <div class="atelier-icon"></div>
+    <div class="atelier-name">Hand Stitching</div>
+    <p class="atelier-text">Our master tailors spend upward of two hundred hours on a single coat. Every stitch placed with intent. Every seam pressed three times over.</p>
+  </div>
+  <div class="atelier-divider"></div>
+  <div class="atelier-item">
+    <div class="atelier-icon"></div>
+    <div class="atelier-name">Final Review</div>
+    <p class="atelier-text">Before a piece leaves the atelier, it passes the eye of our Directeur de Création. Not a checklist — a judgment call made by the most experienced hands in the house.</p>
+  </div>
+</div>
+
+<!-- HERITAGE -->
+<section class="heritage">
+  <div class="heritage-visual reveal">
+    <div class="heritage-visual-inner"></div>
+    <div class="heritage-corner tl"></div>
+    <div class="heritage-corner tr"></div>
+    <div class="heritage-corner bl"></div>
+    <div class="heritage-corner br"></div>
+    <div class="heritage-roman">IMPERAÉ — MMXXIV</div>
+  </div>
+  <div class="heritage-content reveal">
+    <span class="section-label">Heritage & Craft</span>
+    <h2 class="heritage-title">Built to outlast<br>the <em>century</em><br>that made it.</h2>
+    <p class="heritage-body">We source our cashmere from family-run herds in the highlands of Inner Mongolia — where the altitude and the cold produce fibers that no lowland animal can replicate. Our vicuña is sourced ethically through a generational agreement with Andean communities who have been its stewards for five hundred years.</p>
+    <p class="heritage-body">These are not marketing claims. They are supply chain decisions that cost us more and produce less. That is precisely the point.</p>
+    <a href="#" class="btn-ghost">Discover Our Origins</a>
+  </div>
+</section>
+
+<!-- EDITORIAL -->
+<section class="editorial">
+  <span class="editorial-label">A note from the House</span>
+  <h2 class="editorial-headline editorial-content">We make <em>twelve</em> things a year.<br>So does a great sculptor.</h2>
+  <div class="editorial-rule"></div>
+  <p class="editorial-sub">— The Founding Directeur, IMPERAÉ Milan</p>
+</section>
+
+<!-- MATERIALS -->
+<section class="materials">
+  <div class="materials-header reveal">
+    <span class="section-label">Materials</span>
+    <h2 class="materials-title">What we begin with<br>is as important as<br>what we finish.</h2>
+  </div>
+  <div class="materials-grid">
+    <div class="material-card reveal">
+      <div class="material-swatch cashmere"></div>
+      <div class="material-name">Mongolian Cashmere</div>
+      <div class="material-origin">Inner Mongolia — Grade 1A</div>
+      <p class="material-desc">Combed, not sheared, from herds above 4,000 metres. 14 microns. The finest commercially produced fibre on earth.</p>
+    </div>
+    <div class="material-card reveal">
+      <div class="material-swatch silk"></div>
+      <div class="material-name">Mulberry Silk</div>
+      <div class="material-origin">Kyoto Prefecture, Japan</div>
+      <p class="material-desc">Woven in the traditional Nishijin manner on century-old looms. The weight and lustre cannot be replicated by modern production.</p>
+    </div>
+    <div class="material-card reveal">
+      <div class="material-swatch leather"></div>
+      <div class="material-name">Horween Shell Cordovan</div>
+      <div class="material-origin">Chicago — Est. 1905</div>
+      <p class="material-desc">Six months of vegetable tanning. A surface that deepens rather than ages. The only leather house that has refused to scale.</p>
+    </div>
+    <div class="material-card reveal">
+      <div class="material-swatch wool"></div>
+      <div class="material-name">Loden Wool</div>
+      <div class="material-origin">Austrian Tyrol</div>
+      <p class="material-desc">Milled by the same family since 1836. Water-repellent by nature. Warm by character. Impervious to trends by design.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">IMPERAÉ</div>
+      <p class="footer-tagline">An independent house of ultra-luxury clothing. Founded in Milan. Present in four cities. Committed to twelve pieces a year.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Collections</div>
+      <ul class="footer-links">
+        <li><a href="#">Autumn — Winter 2026</a></li>
+        <li><a href="#">Archive</a></li>
+        <li><a href="#">Made to Measure</a></li>
+        <li><a href="#">Private Client</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">The House</div>
+      <ul class="footer-links">
+        <li><a href="#">Our Philosophy</a></li>
+        <li><a href="#">The Atelier</a></li>
+        <li><a href="#">Heritage</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">Milan Maison</a></li>
+        <li><a href="#">Paris Maison</a></li>
+        <li><a href="#">Tokyo Maison</a></li>
+        <li><a href="#">Private Appointments</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 IMPERAÉ S.p.A. All rights reserved.</span>
+    <div class="footer-legal">
+      <a href="#">Privacy</a>
+      <a href="#">Legal</a>
+      <a href="#">Accessibility</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .collection-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // Nav scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Stagger collection cards
+  document.querySelectorAll('.collection-card').forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(30px)';
+    card.style.transition = `opacity 0.9s ${0.15 * i}s ease, transform 0.9s ${0.15 * i}s ease`;
+    const cardObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+          cardObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    cardObs.observe(card);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMPERAÉ — Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" href="../assets/animations.css">
+
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black:    #0A0A08;
+    --warm-off: #F7F4EE;
+    --ivory:    #EDE9E0;
+    --gold:     #B8975A;
+    --gold-lt:  #D4B87A;
+    --mid:      #6B6558;
+    --rule:     rgba(184,151,90,0.28);
+  }
+
+  body {
+    background: var(--black);
+    color: var(--warm-off);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ─── CURSOR ─────────────────────────────────── */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor.expand { width: 40px; height: 40px; background: transparent; border: 1px solid var(--gold); }
+
+  /* ─── NAV ─────────────────────────────────────── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem; font-weight: 400;
+    letter-spacing: 0.35em;
+    color: var(--warm-off); text-decoration: none;
+  }
+  .nav-back {
+    font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: rgba(247,244,238,0.4); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-back:hover { color: var(--gold); }
+  .nav-secure {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(184,151,90,0.5);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-secure::before {
+    content: '🔒'; font-size: 0.7rem;
+  }
+
+  /* ─── CHECKOUT LAYOUT ─────────────────────────── */
+  .checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    min-height: calc(100vh - 80px);
+  }
+
+  /* ─── LEFT — FORM ─────────────────────────────── */
+  .checkout-form-side {
+    padding: 4rem 5rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .checkout-step {
+    margin-bottom: 3.5rem;
+  }
+
+  .step-header {
+    display: flex; align-items: center; gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .step-number {
+    width: 28px; height: 28px;
+    border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.58rem; color: var(--gold); letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+  .step-number.done {
+    background: var(--gold); color: var(--black);
+  }
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 300; color: var(--warm-off);
+  }
+
+  /* ─── FORM FIELDS ─────────────────────────────── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .form-row.full { grid-template-columns: 1fr; }
+
+  .form-group {
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .form-label {
+    font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: rgba(184,151,90,0.6);
+  }
+  .form-input {
+    background: transparent;
+    border: none; border-bottom: 1px solid var(--rule);
+    color: var(--warm-off);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem; font-weight: 300;
+    letter-spacing: 0.05em;
+    padding: 0.8rem 0;
+    outline: none;
+    transition: border-color 0.3s;
+    width: 100%;
+  }
+  .form-input:focus { border-color: var(--gold); }
+  .form-input::placeholder { color: rgba(247,244,238,0.2); }
+  .form-input.error { border-color: rgba(212,100,80,0.6); }
+
+  select.form-input {
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23B8975A' stroke-width='0.8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0 center;
+    padding-right: 1.5rem;
+  }
+  select.form-input option { background: var(--black); color: var(--warm-off); }
+
+  /* ─── PAYMENT ─────────────────────────────────── */
+  .payment-methods {
+    display: flex; gap: 1px; background: var(--rule);
+    margin-bottom: 2rem;
+  }
+  .payment-method {
+    flex: 1; padding: 1rem;
+    background: var(--black);
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    cursor: pointer; border: 2px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .payment-method.active { border-color: var(--gold); background: rgba(184,151,90,0.05); }
+  .payment-method-label {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(247,244,238,0.5);
+  }
+  .payment-method.active .payment-method-label { color: var(--gold); }
+
+  .card-row {
+    display: grid;
+    grid-template-columns: 1fr 120px 80px;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  /* ─── SUBMIT ──────────────────────────────────── */
+  .checkout-submit {
+    width: 100%; padding: 1.4rem;
+    background: var(--gold); color: var(--black);
+    border: none; cursor: pointer;
+    font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase;
+    font-family: 'Montserrat', sans-serif;
+    transition: background 0.3s;
+    margin-top: 2rem;
+  }
+  .checkout-submit:hover { background: var(--gold-lt); }
+
+  .checkout-terms {
+    font-size: 0.58rem; color: rgba(247,244,238,0.25);
+    line-height: 1.8; margin-top: 1.5rem; text-align: center;
+  }
+  .checkout-terms a { color: rgba(184,151,90,0.5); text-decoration: none; }
+
+  /* ─── RIGHT — ORDER SUMMARY ───────────────────── */
+  .checkout-summary {
+    padding: 4rem 3rem;
+    background: rgba(255,255,255,0.015);
+    position: sticky; top: 0;
+    height: fit-content;
+  }
+
+  .summary-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 300;
+    color: var(--warm-off); margin-bottom: 2rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule);
+  }
+
+  .summary-items { margin-bottom: 2rem; }
+
+  .summary-item {
+    display: grid; grid-template-columns: 64px 1fr auto;
+    gap: 1rem; padding: 1.2rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+  .summary-item-img {
+    aspect-ratio: 3/4; background: #141210; overflow: hidden;
+    position: relative;
+  }
+  .summary-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .summary-item-qty {
+    position: absolute; top: -6px; right: -6px;
+    width: 18px; height: 18px;
+    background: var(--gold); color: var(--black);
+    border-radius: 50%; font-size: 0.5rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500;
+  }
+  .summary-item-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; color: var(--warm-off); margin-bottom: 0.3rem;
+  }
+  .summary-item-detail {
+    font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(247,244,238,0.35);
+  }
+  .summary-item-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem; color: var(--warm-off);
+  }
+
+  .summary-empty {
+    text-align: center; padding: 3rem 0;
+    font-size: 0.65rem; color: rgba(247,244,238,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  .summary-totals { border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+  .summary-line {
+    display: flex; justify-content: space-between;
+    margin-bottom: 0.8rem;
+  }
+  .summary-line-label {
+    font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(247,244,238,0.4);
+  }
+  .summary-line-value {
+    font-size: 0.7rem; color: var(--warm-off);
+  }
+  .summary-line-value.free { color: rgba(184,151,90,0.7); }
+  .summary-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule);
+  }
+  .summary-total-label {
+    font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--warm-off);
+  }
+  .summary-total-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem; color: var(--warm-off);
+  }
+
+  .summary-note {
+    margin-top: 2rem; padding: 1.2rem;
+    border: 1px solid var(--rule);
+    font-size: 0.6rem; line-height: 1.9;
+    color: rgba(247,244,238,0.35);
+  }
+  .summary-note strong { color: rgba(184,151,90,0.7); font-weight: 400; }
+
+  /* ─── SUCCESS OVERLAY ─────────────────────────── */
+  .success-overlay {
+    position: fixed; inset: 0;
+    background: var(--black);
+    z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; text-align: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s;
+  }
+  .success-overlay.show { opacity: 1; pointer-events: all; }
+  .success-icon {
+    width: 60px; height: 1px; background: var(--gold);
+    margin: 0 auto 3rem;
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 300;
+    color: var(--warm-off); margin-bottom: 1rem;
+  }
+  .success-title em { font-style: italic; color: var(--gold-lt); }
+  .success-sub {
+    font-size: 0.68rem; line-height: 2; letter-spacing: 0.1em;
+    color: rgba(247,244,238,0.4); max-width: 400px; margin: 0 auto 3rem;
+  }
+  .success-order {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 3rem;
+  }
+  .success-btn {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--black); background: var(--gold);
+    padding: 1rem 3rem; text-decoration: none;
+    transition: background 0.3s; border: none; cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .success-btn:hover { background: var(--gold-lt); }
+
+  @media (max-width: 1024px) {
+    .checkout-layout { grid-template-columns: 1fr; }
+    .checkout-form-side { padding: 3rem 2rem; border-right: none; }
+    .checkout-summary { padding: 3rem 2rem; position: relative; border-top: 1px solid var(--rule); }
+    nav { padding: 1.5rem 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .card-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon"></div>
+  <h1 class="success-title">Your order has<br>been <em>received.</em></h1>
+  <p class="success-sub">A confirmation has been sent to your email. Your piece will be prepared by hand and dispatched within 5–7 business days in an IMPERAÉ case.</p>
+  <div class="success-order" id="successOrderNum"></div>
+  <a href="collection.html" class="success-btn">Continue Browsing</a>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="../index.html" class="nav-logo">IMPERAÉ</a>
+  <a href="collection.html" class="nav-back">← Return to Collection</a>
+  <span class="nav-secure">Secure Checkout</span>
+</nav>
+
+<!-- CHECKOUT LAYOUT -->
+<div class="checkout-layout">
+
+  <!-- FORM SIDE -->
+  <div class="checkout-form-side">
+
+    <!-- STEP 1 — CONTACT -->
+    <div class="checkout-step">
+      <div class="step-header">
+        <div class="step-number" id="step1num">1</div>
+        <h2 class="step-title">Contact Information</h2>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" id="firstName" type="text" placeholder="Your first name" autocomplete="given-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" id="lastName" type="text" placeholder="Your last name" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" id="email" type="email" placeholder="your@email.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" id="phone" type="tel" placeholder="+1 000 000 0000" autocomplete="tel">
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 — SHIPPING -->
+    <div class="checkout-step">
+      <div class="step-header">
+        <div class="step-number" id="step2num">2</div>
+        <h2 class="step-title">Delivery Address</h2>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Address Line 1</label>
+          <input class="form-input" id="address1" type="text" placeholder="Street address" autocomplete="address-line1">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Address Line 2 (Optional)</label>
+          <input class="form-input" id="address2" type="text" placeholder="Apartment, suite, etc." autocomplete="address-line2">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <input class="form-input" id="city" type="text" placeholder="City" autocomplete="address-level2">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Postal Code</label>
+          <input class="form-input" id="postal" type="text" placeholder="Postal code" autocomplete="postal-code">
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Country</label>
+          <select class="form-input" id="country" autocomplete="country">
+            <option value="">Select country</option>
+            <option>United Arab Emirates</option>
+            <option>United Kingdom</option>
+            <option>United States</option>
+            <option>France</option>
+            <option>Italy</option>
+            <option>Germany</option>
+            <option>Switzerland</option>
+            <option>Japan</option>
+            <option>India</option>
+            <option>Singapore</option>
+            <option>Hong Kong</option>
+            <option>Australia</option>
+            <option>Canada</option>
+            <option>Saudi Arabia</option>
+            <option>Kuwait</option>
+            <option>Qatar</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 — PAYMENT -->
+    <div class="checkout-step">
+      <div class="step-header">
+        <div class="step-number" id="step3num">3</div>
+        <h2 class="step-title">Payment</h2>
+      </div>
+
+      <div class="payment-methods">
+        <div class="payment-method active" onclick="selectPayment(this, 'card')">
+          <span class="payment-method-label">Card</span>
+        </div>
+        <div class="payment-method" onclick="selectPayment(this, 'bank')">
+          <span class="payment-method-label">Bank Transfer</span>
+        </div>
+        <div class="payment-method" onclick="selectPayment(this, 'crypto')">
+          <span class="payment-method-label">Crypto</span>
+        </div>
+      </div>
+
+      <div id="cardFields">
+        <div class="form-row full">
+          <div class="form-group">
+            <label class="form-label">Cardholder Name</label>
+            <input class="form-input" id="cardName" type="text" placeholder="Name on card" autocomplete="cc-name">
+          </div>
+        </div>
+        <div class="card-row">
+          <div class="form-group">
+            <label class="form-label">Card Number</label>
+            <input class="form-input" id="cardNumber" type="text" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiry</label>
+            <input class="form-input" id="cardExpiry" type="text" placeholder="MM / YY" maxlength="7" autocomplete="cc-exp">
+          </div>
+          <div class="form-group">
+            <label class="form-label">CVV</label>
+            <input class="form-input" id="cardCvv" type="text" placeholder="000" maxlength="4" autocomplete="cc-csc">
+          </div>
+        </div>
+      </div>
+
+      <div id="bankFields" style="display:none">
+        <div class="summary-note">
+          Bank transfer details will be sent to your email upon order confirmation. Please allow 1–2 business days for clearance before dispatch.
+        </div>
+      </div>
+
+      <div id="cryptoFields" style="display:none">
+        <div class="summary-note">
+          We accept Bitcoin, Ethereum, and USDC. Wallet address and instructions will be sent to your email upon order confirmation.
+        </div>
+      </div>
+
+      <button class="checkout-submit" onclick="submitOrder()">Complete Order</button>
+      <p class="checkout-terms">
+        By completing your order you agree to our <a href="#">Terms of Sale</a> and <a href="#">Privacy Policy</a>. All transactions are encrypted and secure.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- SUMMARY SIDE -->
+  <div class="checkout-summary">
+    <div class="summary-title">Your Selection</div>
+    <div class="summary-items" id="summaryItems">
+      <div class="summary-empty">Your cart is empty.</div>
+    </div>
+    <div class="summary-totals">
+      <div class="summary-line">
+        <span class="summary-line-label">Subtotal</span>
+        <span class="summary-line-value" id="summarySubtotal">€ 0</span>
+      </div>
+      <div class="summary-line">
+        <span class="summary-line-label">Delivery</span>
+        <span class="summary-line-value free">Complimentary</span>
+      </div>
+      <div class="summary-line">
+        <span class="summary-line-label">Duties & Taxes</span>
+        <span class="summary-line-value">Included</span>
+      </div>
+      <div class="summary-total">
+        <span class="summary-total-label">Total</span>
+        <span class="summary-total-price" id="summaryTotal">€ 0</span>
+      </div>
+    </div>
+    <div class="summary-note">
+      <strong>Complimentary delivery worldwide.</strong> Each order is packaged by hand in Milan and dispatched within 5–7 business days. A dedicated client advisor will contact you to confirm.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ─── CURSOR ───────────────────────────────────────
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, input, select').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+  });
+
+  // ─── LOAD CART ────────────────────────────────────
+  let cart = JSON.parse(localStorage.getItem('imperae_cart') || '[]');
+
+  function renderSummary() {
+    const itemsEl = document.getElementById('summaryItems');
+    if (cart.length === 0) {
+      itemsEl.innerHTML = '<div class="summary-empty">Your cart is empty.</div>';
+      document.getElementById('summarySubtotal').textContent = '€ 0';
+      document.getElementById('summaryTotal').textContent = '€ 0';
+      return;
+    }
+    let total = 0;
+    itemsEl.innerHTML = cart.map(item => {
+      const price = parseInt(item.price.replace(/[^0-9]/g, ''));
+      total += price * item.qty;
+      return `
+        <div class="summary-item">
+          <div class="summary-item-img">
+            <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'">
+            <div class="summary-item-qty">${item.qty}</div>
+          </div>
+          <div>
+            <div class="summary-item-name">${item.name}</div>
+            <div class="summary-item-detail">${item.size ? 'Size ' + item.size + ' — ' : ''}Ed. of 12</div>
+          </div>
+          <div class="summary-item-price">${item.price}</div>
+        </div>`;
+    }).join('');
+    document.getElementById('summarySubtotal').textContent = '€ ' + total.toLocaleString();
+    document.getElementById('summaryTotal').textContent = '€ ' + total.toLocaleString();
+  }
+
+  // ─── PAYMENT METHOD ───────────────────────────────
+  let selectedPayment = 'card';
+  function selectPayment(el, method) {
+    document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+    selectedPayment = method;
+    document.getElementById('cardFields').style.display = method === 'card' ? 'block' : 'none';
+    document.getElementById('bankFields').style.display = method === 'bank' ? 'block' : 'none';
+    document.getElementById('cryptoFields').style.display = method === 'crypto' ? 'block' : 'none';
+  }
+
+  // ─── CARD FORMATTING ──────────────────────────────
+  document.getElementById('cardNumber').addEventListener('input', function() {
+    let val = this.value.replace(/\D/g, '').substring(0, 16);
+    this.value = val.replace(/(.{4})/g, '$1 ').trim();
+  });
+  document.getElementById('cardExpiry').addEventListener('input', function() {
+    let val = this.value.replace(/\D/g, '').substring(0, 4);
+    if (val.length >= 2) val = val.substring(0,2) + ' / ' + val.substring(2);
+    this.value = val;
+  });
+
+  // ─── VALIDATION ───────────────────────────────────
+  function validate() {
+    const required = ['firstName', 'lastName', 'email', 'address1', 'city', 'postal', 'country'];
+    let valid = true;
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.classList.add('error');
+        el.addEventListener('input', () => el.classList.remove('error'), { once: true });
+        valid = false;
+      }
+    });
+    if (selectedPayment === 'card') {
+      ['cardName', 'cardNumber', 'cardExpiry', 'cardCvv'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.classList.add('error');
+          el.addEventListener('input', () => el.classList.remove('error'), { once: true });
+          valid = false;
+        }
+      });
+    }
+    return valid;
+  }
+
+  // ─── SUBMIT ORDER ─────────────────────────────────
+  function submitOrder() {
+    if (cart.length === 0) {
+      alert('Your cart is empty.');
+      return;
+    }
+    if (!validate()) return;
+
+    const orderNum = 'IMP-' + Date.now().toString().slice(-6);
+    document.getElementById('successOrderNum').textContent = 'Order Reference: ' + orderNum;
+
+    // Clear cart
+    localStorage.removeItem('imperae_cart');
+
+    // Show success
+    document.getElementById('successOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  // ─── INIT ─────────────────────────────────────────
+  renderSummary();
+</script>
+</body>
+</html>

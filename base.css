@@ -1,0 +1,25 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black:    #0A0A08;
+  --warm-off: #F7F4EE;
+  --ivory:    #EDE9E0;
+  --gold:     #B8975A;
+  --gold-lt:  #D4B87A;
+  --mid:      #6B6558;
+  --rule:     rgba(184,151,90,0.28);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--warm-off);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  overflow-x: hidden;
+}
+
+/* Google Fonts import */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap');         
